@@ -31,6 +31,12 @@ app.get("/mundiales", (req, res) => {
   res.json(contents);
 });
 
+// Detail of a single edition by slug
+app.get("/mundial/:slug", (req, res) => {
+  const edition = data.find((item) => item.slug === req.params.slug);
+  res.json(edition);
+});
+
 app.listen(PORT, HOST, () => {
   console.log(`Server at http://${HOST}:${PORT}/`);
 });
