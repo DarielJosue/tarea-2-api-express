@@ -1,4 +1,5 @@
 import express from "express";
+import data from "./data/data.json" with { type: "json" };
 
 const app = express();
 app.enable("strict routing");
@@ -22,6 +23,13 @@ app.get("/", (req, res) =>
     },
   })
 );
+
+// List every edition: slugs by default, full objects with ?include=full
+app.get("/mundiales", (req, res) => {
+  const isFull = req.query.include === "full";
+  const contents = isFull ? data : data.map((item) => item.slug);
+  res.json(contents);
+});
 
 app.listen(PORT, HOST, () => {
   console.log(`Server at http://${HOST}:${PORT}/`);
