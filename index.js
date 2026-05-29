@@ -37,6 +37,13 @@ app.get("/mundial/:slug", (req, res) => {
   res.json(edition);
 });
 
+// Slugs of the editions won by a given champion country
+app.get("/campeon/:pais", (req, res) => {
+  const pais = req.params.pais.toLowerCase();
+  const editions = data.filter((item) => item.campeon.toLowerCase() === pais);
+  res.json(editions.map((item) => item.slug));
+});
+
 app.listen(PORT, HOST, () => {
   console.log(`Server at http://${HOST}:${PORT}/`);
 });
