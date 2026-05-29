@@ -44,6 +44,12 @@ app.get("/campeon/:pais", (req, res) => {
   res.json(editions.map((item) => item.slug));
 });
 
+// A random edition
+app.get("/random", (req, res) => {
+  const edition = data[Math.floor(Math.random() * data.length)];
+  res.json(edition);
+});
+
 app.listen(PORT, HOST, () => {
   console.log(`Server at http://${HOST}:${PORT}/`);
 });
