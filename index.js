@@ -50,6 +50,17 @@ app.get("/random", (req, res) => {
   res.json(edition);
 });
 
+// Search the text across all the fields of every edition
+app.get("/search/:text", (req, res) => {
+  const text = req.params.text.toLowerCase();
+  const editions = data.filter((item) =>
+    `${item.nombre} ${item.sede} ${item.campeon} ${item.subcampeon} ${item.goleador} ${item.resumen} ${item.descripcion}`
+      .toLowerCase()
+      .includes(text)
+  );
+  res.json(editions.map((item) => item.slug));
+});
+
 app.listen(PORT, HOST, () => {
   console.log(`Server at http://${HOST}:${PORT}/`);
 });
