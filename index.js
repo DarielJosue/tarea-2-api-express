@@ -1,5 +1,6 @@
 import express from "express";
 import data from "./data/data.json" with { type: "json" };
+import schema from "./routes/mundiales/search.schema.js";
 
 const app = express();
 app.enable("strict routing");
@@ -50,9 +51,14 @@ app.get("/random", (req, res) => {
   res.json(edition);
 });
 
-// Search the text across all the fields of every edition
+// Search the text across all the fields of every edition (validated with Zod)
 app.get("/search/:text", (req, res) => {
-  const text = req.params.text.toLowerCase();
+  const result = schema.safeParse(req.params);
+  if (!result.success) {
+    return res.status(400).json({ error: result.error.issues[0].message });
+  }
+
+  const text = result.data.text;
   const editions = data.filter((item) =>
     `${item.nombre} ${item.sede} ${item.campeon} ${item.subcampeon} ${item.goleador} ${item.resumen} ${item.descripcion}`
       .toLowerCase()
