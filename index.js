@@ -67,6 +67,9 @@ app.get("/search/:text", (req, res) => {
   res.json(editions.map((item) => item.slug));
 });
 
+// Serve the edition images as static files
+app.use("/imagenes", express.static("public/imagenes"));
+
 app.listen(PORT, HOST, () => {
   console.log(`Server at http://${HOST}:${PORT}/`);
 });
