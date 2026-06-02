@@ -1,5 +1,5 @@
 import express from "express";
-import data from "./data/data.json" with { type: "json" };
+import * as mundiales from "./data/mundiales.js";
 import schema from "./routes/mundiales/search.schema.js";
 
 const app = express();
@@ -28,27 +28,26 @@ app.get("/", (req, res) =>
 // List every edition: slugs by default, full objects with ?include=full
 app.get("/mundiales", (req, res) => {
   const isFull = req.query.include === "full";
-  const contents = isFull ? data : data.map((item) => item.slug);
+  const editions = mundiales.getAll();
+  const contents = isFull ? editions : editions.map((item) => item.slug);
   res.json(contents);
 });
 
 // Detail of a single edition by slug
 app.get("/mundial/:slug", (req, res) => {
-  const edition = data.find((item) => item.slug === req.params.slug);
+  const edition = mundiales.getBySlug(req.params.slug);
   res.json(edition);
 });
 
 // Slugs of the editions won by a given champion country
 app.get("/campeon/:pais", (req, res) => {
-  const pais = req.params.pais.toLowerCase();
-  const editions = data.filter((item) => item.campeon.toLowerCase() === pais);
+  const editions = mundiales.getByChampion(req.params.pais);
   res.json(editions.map((item) => item.slug));
 });
 
 // A random edition
 app.get("/random", (req, res) => {
-  const edition = data[Math.floor(Math.random() * data.length)];
-  res.json(edition);
+  res.json(mundiales.getRandom());
 });
 
 // Search the text across all the fields of every edition (validated with Zod)
@@ -58,12 +57,7 @@ app.get("/search/:text", (req, res) => {
     return res.status(400).json({ error: result.error.issues[0].message });
   }
 
-  const text = result.data.text;
-  const editions = data.filter((item) =>
-    `${item.nombre} ${item.sede} ${item.campeon} ${item.subcampeon} ${item.goleador} ${item.resumen} ${item.descripcion}`
-      .toLowerCase()
-      .includes(text)
-  );
+  const editions = mundiales.search(result.data.text);
   res.json(editions.map((item) => item.slug));
 });
 
