@@ -36,6 +36,10 @@ app.get("/search/:text", search);
 
 app.use("/imagenes", express.static("public/imagenes"));
 
+app.use((req, res) => {
+  res.status(404).json({ error: "Path not found" });
+});
+
 app.listen(PORT, HOST, () => {
   console.log(`Server at http://${HOST}:${PORT}/`);
 });
